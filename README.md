@@ -1,0 +1,3 @@
+# ternary
+
+Repositorio de SpaniSLM.
