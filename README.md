@@ -47,7 +47,7 @@ Las tres pruebas de paridad con modelos reales se saltan si no se definen las va
 Versiones externas usadas:
 
 - `llama.cpp`, commit `237d04487aef89b40e1b564bda5843308ac71b48` (2026-12-24). El parcheador depende de la disposición de `conversion/` de ese código.
-- [`parametro-golfo`](https://github.com/RHerAle/parametro-golfo/tree/feat/diagnostico-transferencia), commit `b627bf0061af5fc94f042a3db411623cec46ebf6` de la rama `feat/diagnostico-transferencia`, que parte de `main` en `23341ae`. `eval/eval_gguf_bpb.py` importa `evals/bpb_heldout/tools/diagnostico_transferencia.py`, que añade esa rama y que todavía no está en `main` de `cervanteslabs/parametro-golfo`.
+- [`parametro-golfo`](https://github.com/RHerAle/parametro-golfo/tree/feat/diagnostico-transferencia), commit `57ac1b8398185888d20b4d56dab1980c567c59a8` de la rama `feat/diagnostico-transferencia`, que parte de `main` en `23341ae`. `eval/eval_gguf_bpb.py` importa `evals/bpb_heldout/tools/diagnostico_transferencia.py`, que añade esa rama y que todavía no está en `main` de `cervanteslabs/parametro-golfo`.
 
 `llama.cpp` se compiló así (CPU Zen 3, donde `GGML_NATIVE` activa AVX2):
 
