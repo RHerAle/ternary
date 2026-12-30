@@ -12,7 +12,7 @@ Consulta [cómo contribuir](CONTRIBUTING.md) y, si usas un agente para abrir la 
 
 ### Qué hace y por qué
 
-Un modelo de lenguaje se suele guardar con 16 bits por peso. Si cada peso solo puede valer -1, 0 o +1, es decir, si es ternario, cabe en unos 2 bits, y `llama.cpp` ya tiene un formato para ello, `TQ2_0`, que agrupa los pesos en bloques de 256 con una escala por bloque. En nuestros dos modelos el GGUF ocupa entre 5,5 y 7,2 veces menos que en `F16` y en CPU genera entre 5,6 y 6,6 veces más rápido.
+Un modelo de lenguaje se suele guardar con 16 bits por peso. Si cada peso solo puede valer -1, 0 o +1, es decir, si es ternario, cabe en unos 2 bits, y `llama.cpp` ya tiene un formato para ello, `TQ2_0`, que agrupa los pesos en bloques de 256 con una escala por bloque. En los dos modelos que hemos probado, el `baseline` oficial y el `Glm4Moe` #97 de AlejandroLavandeira, el GGUF ocupa entre 5,5 y 7,2 veces menos que en `F16` y en CPU genera entre 5,6 y 6,6 veces más rápido.
 
 El problema es que a un modelo ya entrenado no se le pueden redondear los pesos a ternario sin más. El `Glm4Moe` #97 del concurso pasa de 1,0238 BPB en `F16` a 3,9178 en `TQ2_0` directo, lo que en la práctica es un modelo roto.
 
