@@ -1,6 +1,6 @@
 # Resultados de la Fase 1 (`group256` QAT en `TQ2_0`)
 
-Aquí recogemos el protocolo, los hiperparámetros exactos, las mediciones por lengua, los intervalos de confianza bootstrap y los límites abiertos de las ejecuciones de la Fase 1. Las cifras salen de los ficheros JSON generados durante la evaluación. No todas las filas se midieron sobre un GGUF: las marcadas con † tienen el BPB medido sobre el checkpoint de Hugging Face evaluado en fp32, con embeddings y cabeza en fp32, mientras que en las filas medidas sobre GGUF `token_embd` y `output` van en `Q4_K` o `Q6_K`. En las filas `F16`, los MiB, `pp512`, `tg128` y RSS salen del GGUF `F16`.
+Aquí recogemos el protocolo, los hiperparámetros exactos, las mediciones por lengua, los intervalos de confianza bootstrap y los límites abiertos de las ejecuciones de la Fase 1. Las cifras salen de los ficheros JSON generados durante la evaluación. No todas las filas se midieron sobre un GGUF: las marcadas con † tienen el BPB medido sobre el checkpoint de Hugging Face evaluado en fp32, con embeddings y cabeza en fp32, mientras que en las filas medidas sobre GGUF `llama-quantize` recuantiza `token_embd` y `output` según el tipo: `Q4_K` y `Q6_K` en `TQ2_0` y `Q4_K_M` de `baseline`, `Q2_K` y `Q6_K` en su `Q2_K`, `Q2_K` y `Q5_K` en su `IQ2_XXS`; en `Glm4Moe`, con embeddings atados, `token_embd` va en `Q6_K` salvo en `IQ2_XXS`, donde va en `Q5_K`. La comparación con `IQ2_XXS` y `Q2_K` incluye por tanto esa diferencia en embeddings y cabeza, además del método. En las filas `F16`, los MiB, `pp512`, `tg128` y RSS salen del GGUF `F16`.
 
 ## Protocolo y entorno
 
@@ -64,7 +64,7 @@ Frente a `naive TQ2_0`, ΔBPB (QAT - naive TQ2_0) = -2,7930 en el examen. Frente
 
 Son IC sobre el muestreo del examen; con una sola semilla (`101`), la varianza entre semillas está sin estimar.
 
-El QAT no gana en todo. Frente a su propio `F16`, el `Glm4Moe` con QAT empeora en +0,1010 BPB en el examen (de 1,0238 a 1,1248) y pasa de 1,2399 a 1,3559 en `FLORES-200`. Además, `imatrix Q2_K` supera al QAT `TQ2_0` en BPB (1,1060 frente a 1,1248 en el examen y 1,3434 frente a 1,3559 en `FLORES-200`) a costa de un 37 % más de tamaño. El QAT gana en tamaño, velocidad de `tg128` y RSS.
+El QAT no gana en todo. Frente a su propio `F16`, el `Glm4Moe` con QAT empeora en +0,1009 BPB en el examen (de 1,0238 a 1,1248) y pasa de 1,2399 a 1,3559 en `FLORES-200`. Además, `imatrix Q2_K` supera al QAT `TQ2_0` en BPB (1,1060 frente a 1,1248 en el examen y 1,3434 frente a 1,3559 en `FLORES-200`) a costa de un 37 % más de tamaño. El QAT gana en tamaño, velocidad de `tg128` y RSS.
 
 En CPU, `Glm4Moe` QAT `TQ2_0` es la variante medida más rápida en `tg128` y la de menor RSS: en `tg128` corre un 32,1 % más rápido que `IQ2_XXS`, un 17,4 % más rápido que `imatrix Q2_K`, un 42,6 % más rápido que `Q4_K_M` y 5,60× más rápido que `F16`, y reduce el RSS en un factor 5,53× frente a `F16`. En `pp512` la diferencia con `Q4_K_M` cae dentro del ruido (7054,8 ± 322,5 frente a 6928,6 ± 282,0 tok/s).
 

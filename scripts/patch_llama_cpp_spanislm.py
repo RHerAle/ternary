@@ -24,12 +24,16 @@ from pathlib import Path
 SPANISLM_CHKHSH = "ff652a93b173e4387f89f2a2681b1bf89f1ce4ba7b7247ada30b4ecd9a558259"
 
 
-def _patch_file(path: Path, marker: str, target: str, replacement: str, check_only: bool) -> str:
+def _patch_file(path: Path, marker: str, target: str, replacement: str, check_only: bool,
+                old_marker: str | None = None) -> str:
     if not path.is_file():
         return f"MISSING: {path}"
     text = path.read_text(encoding="utf-8")
     if marker in text:
         return f"OK (already patched): {path.name}"
+    # An earlier version of this patch is present: `target` would then match another class further down.
+    if old_marker is not None and old_marker in text:
+        return f"OLD_PATCH: {path} (revert this file and re-run)"
     if target not in text:
         return f"UNEXPECTED_CONTEXT: {path} (upstream layout changed)"
     if check_only:
@@ -64,6 +68,7 @@ def apply_patches(llama_dir: Path, check_only: bool = False) -> list[str]:
         _patch_file(
             conv_dir / "glm.py",
             marker='if "[gMASK]" in tokenizer.get_added_vocab():',
+            old_marker="except KeyError:\n            return self._set_vocab_gpt2()",
             target="    def set_vocab(self):\n        return self._set_vocab_glm()",
             replacement=(
                 "    def set_vocab(self):\n"
@@ -105,7 +110,7 @@ def main() -> None:
     results = apply_patches(args.llama_dir, check_only=args.check)
     for line in results:
         print(line)
-    if any(r.startswith(("MISSING:", "UNEXPECTED_CONTEXT:", "NEEDS_PATCH:")) for r in results):
+    if any(r.startswith(("MISSING:", "UNEXPECTED_CONTEXT:", "NEEDS_PATCH:", "OLD_PATCH:")) for r in results):
         sys.exit(1)
 
 

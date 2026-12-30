@@ -33,7 +33,7 @@ Las tres pruebas de paridad con modelos reales se saltan si no se definen las va
 Versiones externas usadas:
 
 - `llama.cpp`, commit `237d04487aef89b40e1b564bda5843308ac71b48` (2026-12-24). El parcheador depende de la disposición de `conversion/` de ese código.
-- [`parametro-golfo`](https://github.com/cervanteslabs/parametro-golfo), commit `8751d80367d13bfc1da7c832f53669c27ae7197f`, porque `eval/eval_gguf_bpb.py` usa funciones privadas suyas.
+- [`parametro-golfo`](https://github.com/RHerAle/parametro-golfo/tree/feat/diagnostico-transferencia), commit `b627bf0061af5fc94f042a3db411623cec46ebf6` de la rama `feat/diagnostico-transferencia`, que parte de `main` en `8751d80`. `eval/eval_gguf_bpb.py` importa `evals/bpb_heldout/tools/diagnostico_transferencia.py`, que añade esa rama y que todavía no está en `main` de `cervanteslabs/parametro-golfo`.
 
 `llama.cpp` se compiló así (CPU Zen 3, donde `GGML_NATIVE` activa AVX2):
 
@@ -61,9 +61,9 @@ cmake --build build-cpu
 | `Glm4Moe` (#97) | `naive TQ2_0` | 86,5 | 3,9178 | 3,6918 | - | - | - |
 | `Glm4Moe` (#97) | **`50M QAT TQ2_0`** | **86,5** | **1,1248** | **1,3559** | **7054,8** | **1779,8** | **119,1** |
 
-† BPB medido sobre el checkpoint de Hugging Face en fp32; tamaño, velocidad y RSS salen del GGUF `F16`. En las demás filas, `token_embd` y `output` van en `Q4_K` o `Q6_K`.
+† BPB medido sobre el checkpoint de Hugging Face en fp32; tamaño, velocidad y RSS salen del GGUF `F16`. En las demás filas, `llama-quantize` recuantiza `token_embd` y `output` según el tipo (`Q4_K`/`Q6_K` en `TQ2_0`; `Q2_K` y `Q5_K` o `Q6_K` en `IQ2_XXS` y `Q2_K`), así que la comparación con esas filas incluye también esa diferencia. Detalle en EXPERIMENTS.md.
 
-Estas ejecuciones no compiten en la clasificación general de Minigolfo, porque añaden 50 M de tokens tras el checkpoint `ck_100`. El QAT evita el colapso de `Glm4Moe` en 2 bits y permite correr a 1779,8 tok/s en `tg128` con 119,1 MiB de RSS, pero queda +0,1010 BPB por detrás de su propio `F16` (de 1,0238 a 1,1248). En `Glm4Moe`, `imatrix Q2_K` le supera en BPB a costa de un 37 % más de tamaño.
+Estas ejecuciones no compiten en la clasificación general de Minigolfo, porque añaden 50 M de tokens tras el checkpoint `ck_100`. El QAT evita el colapso de `Glm4Moe` en 2 bits y permite correr a 1779,8 tok/s en `tg128` con 119,1 MiB de RSS, pero queda +0,1009 BPB por detrás de su propio `F16` (de 1,0238 a 1,1248). En `Glm4Moe`, `imatrix Q2_K` le supera en BPB a costa de un 37 % más de tamaño.
 
 ### Datos, modelos y código de terceros
 
