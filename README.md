@@ -10,6 +10,20 @@ Consulta [cómo contribuir](CONTRIBUTING.md) y, si usas un agente para abrir la 
 
 ## Group-256 QAT y TQ2_0
 
+### Qué hace y por qué
+
+Un modelo de lenguaje se suele guardar con 16 bits por peso. Si cada peso solo puede valer -1, 0 o +1, es decir, si es ternario, cabe en unos 2 bits, y `llama.cpp` ya tiene un formato para ello, `TQ2_0`, que agrupa los pesos en bloques de 256 con una escala por bloque. En nuestros dos modelos el GGUF ocupa entre 5,5 y 7,2 veces menos que en `F16` y en CPU genera entre 5,6 y 6,6 veces más rápido.
+
+El problema es que a un modelo ya entrenado no se le pueden redondear los pesos a ternario sin más. El `Glm4Moe` #97 del concurso pasa de 1,0238 BPB en `F16` a 3,9178 en `TQ2_0` directo, lo que en la práctica es un modelo roto.
+
+Lo que proponemos es un ajuste fino corto, de 50 M de tokens, en el que el modelo sigue aprendiendo con los pesos ya forzados a ternario. Esos pesos usan los mismos bloques de 256 y las mismas escalas que leerá `llama.cpp`, y el modelo intenta reproducir las predicciones del original, lo que se conoce como destilación. En una gráfica de 8 GB tarda 2 h en el `baseline` y 3 h 35 min en `Glm4Moe`.
+
+Al acabar, el checkpoint se exporta a `TQ2_0` sin error de decuantización, de modo que los pesos ternarios que lee `llama.cpp` son exactamente los que se entrenaron. Con esto el `Glm4Moe` queda en 1,1248 BPB, frente a 1,5941 con la mejor cuantización estándar de 2 bits que hemos probado, `imatrix IQ2_XXS`, y ocupa 86,5 MiB y genera 1779,8 tok/s en CPU.
+
+Hay que tener en cuenta que no sale gratis. Sigue 0,1009 BPB por detrás de su propio `F16`, y `imatrix Q2_K`, un 37 % más grande, consigue algo menos de BPB, 1,1060. Lo que gana el QAT es tamaño y velocidad a una calidad cercana.
+
+### Contenido
+
 Cuantización ternaria por bloques de 256 pesos alineada con el formato `block_tq2_0` de `llama.cpp`, sin insertar capas `SubLN` en `GPTNeoXForCausalLM` ni en `Glm4MoeForCausalLM`. Incluye el entrenamiento con conciencia de cuantización (QAT) con destilación Top-K KL, el exportador a GGUF, el evaluador de BPB y la medición de velocidad en CPU. El protocolo, los resultados por lengua, los intervalos bootstrap, los comandos y los límites están en [EXPERIMENTS.md](EXPERIMENTS.md).
 
 ### Método
