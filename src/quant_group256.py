@@ -138,6 +138,8 @@ def quantize_group256_ste(
     """Apply progressive crystallization Group-256 ternary STE in FP32.
 
     ``W_eff = (1 - lam) * W + lam * (W + (W_q - W).detach())``
+
+    El entrenamiento usa α en FP32 y la exportación α redondeado a FP16 (error relativo ≤ 2⁻¹¹ por bloque).
     """
     if lam <= 0.0:
         return weight

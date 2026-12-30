@@ -63,14 +63,15 @@ def apply_patches(llama_dir: Path, check_only: bool = False) -> list[str]:
     results.append(
         _patch_file(
             conv_dir / "glm.py",
-            marker="except KeyError:\n            return self._set_vocab_gpt2()",
+            marker='if "[gMASK]" in tokenizer.get_added_vocab():',
             target="    def set_vocab(self):\n        return self._set_vocab_glm()",
             replacement=(
                 "    def set_vocab(self):\n"
-                "        try:\n"
+                "        from transformers import AutoTokenizer\n"
+                "        tokenizer = AutoTokenizer.from_pretrained(self.dir_model)\n"
+                '        if "[gMASK]" in tokenizer.get_added_vocab():\n'
                 "            return self._set_vocab_glm()\n"
-                "        except KeyError:\n"
-                "            return self._set_vocab_gpt2()"
+                "        return self._set_vocab_gpt2()"
             ),
             check_only=check_only,
         )

@@ -22,6 +22,8 @@ import pyarrow.parquet as pq
 from safetensors import safe_open
 from transformers import AutoTokenizer
 
+# Esta guarda depende del texto exacto del log de llama-quantize y es frágil; los
+# tensor_type_counts leídos del GGUF confirman por separado que hay 0 Q4_0.
 FALLBACK_RE = re.compile(
     r"warning:\s+(\S+)\s+-\s+ncols\s+(\d+)\s+not divisible by\s+(\d+)\s+\(required for type\s+([A-Z0-9_]+)\)",
     re.IGNORECASE,
